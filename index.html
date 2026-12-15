@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>潮汐預報表（手機版）｜竹圍彩虹橋・鳳鼻海灘</title>
+<title>潮汐預報表（手機版）｜全臺沿海測站與景點</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#f4f5f7;color:#111;margin:0;padding:8px}
@@ -13,7 +13,6 @@
   .badge{font-size:.68rem;padding:2px 6px;border-radius:4px;background:#eef3f8;border:1px solid #b8cce4;font-weight:700}
   .badge.cwa{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
 
-  /* 最上方：未來一個月潮差大日期 */
   .spring-bar{margin-top:7px;padding:6px 8px;background:#fff8e1;border:1px solid #e0b200;border-radius:6px;font-size:.72rem;line-height:1.45}
   .spring-bar strong{color:#7a4f01}
   .spring-tag{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:99px;background:#222;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer}
@@ -28,14 +27,13 @@
   .dt{border:0;font-size:.7rem;font-weight:700;padding:0 4px;height:24px;width:108px}
   .num{width:38px;border:0;border-left:1px solid #ccc;text-align:center;font-size:.7rem;font-weight:800;height:24px}
   .sbox{display:inline-flex;border:1px solid #555;border-radius:5px;overflow:hidden}
-  .sbox input{border:0;padding:0 6px;font-size:.7rem;width:104px;height:24px;outline:none}
-  .sbox button{border:0;border-left:1px solid #555;background:#eee;font-size:.7rem;font-weight:800;padding:0 7px;cursor:pointer}
+  .sbox input{border:0;padding:0 6px;font-size:.72rem;width:125px;height:24px;outline:none}
+  .sbox button{border:0;border-left:1px solid #555;background:#eee;font-size:.72rem;font-weight:800;padding:0 8px;cursor:pointer}
 
   .key-row{display:flex;gap:4px;margin-top:6px;align-items:center;font-size:.68rem}
   .key-row input{flex:1;min-width:120px;border:1px solid #999;border-radius:4px;padding:2px 6px;font-size:.68rem}
   .key-row button{border:1px solid #222;background:#222;color:#fff;border-radius:4px;padding:2px 7px;font-size:.68rem;font-weight:700;cursor:pointer}
 
-  /* 縮小日期與時間版面 */
   table{width:100%;border-collapse:collapse;text-align:center}
   th{background:#f2f4f7;border-bottom:1.5px solid #222;border-right:1px solid #ccc;padding:5px 2px;font-size:.68rem;font-weight:800}
   th:last-child{border-right:0}
@@ -75,8 +73,9 @@
     <div class="row">
       <button class="chip active" id="p0" onclick="setPreset(0)">竹圍彩虹橋</button>
       <button class="chip" id="p1" onclick="setPreset(1)">鳳鼻海灘</button>
+      <button class="chip" id="p2" onclick="setPreset(2)">永安漁港</button>
       <div class="sbox">
-        <input type="text" id="qInp" placeholder="輸入地點" />
+        <input type="text" id="qInp" placeholder="輸入景點或鄉鎮" onkeydown="if(event.key==='Enter')findPlace()" />
         <button onclick="findPlace()">查</button>
       </div>
     </div>
@@ -122,8 +121,52 @@
 <script>
 const PRESETS=[
   {name:"桃園竹圍彩虹橋",town:"大園區",lat:25.1135,lon:121.2442,mins:33},
-  {name:"鳳鼻海灘",town:"新豐鄉",lat:24.9185,lon:120.9735,mins:35}
+  {name:"鳳鼻海灘",town:"新豐鄉",lat:24.9185,lon:120.9735,mins:35},
+  {name:"永安漁港",town:"新屋區",lat:24.9836,lon:121.0169,mins:32}
 ];
+
+// 內建全台常見沿海景點與氣象署對應鄉鎮測站庫
+const SPOT_DB=[
+  {keys:["竹圍","彩虹橋","大園","許厝港"],name:"桃園竹圍彩虹橋",town:"大園區",lat:25.1135,lon:121.2442,mins:33},
+  {keys:["鳳鼻","鳳坑","新豐","紅毛港"],name:"鳳鼻海灘",town:"新豐鄉",lat:24.9185,lon:120.9735,mins:35},
+  {keys:["永安","新屋","綠色走廊"],name:"永安漁港",town:"新屋區",lat:24.9836,lon:121.0169,mins:32},
+  {keys:["觀音","白沙岬","草漯"],name:"觀音白沙岬",town:"觀音區",lat:25.0436,lon:121.0772,mins:30},
+  {keys:["蘆竹","海湖"],name:"蘆竹海湖",town:"蘆竹區",lat:25.1180,lon:121.2600,mins:35},
+  {keys:["竹北","新月沙灣","鳳山溪"],name:"竹北新月沙灣",town:"竹北市",lat:24.8550,lon:120.9350,mins:38},
+  {keys:["南寮","新竹漁港","新竹市"],name:"新竹南寮漁港",town:"新竹市",lat:24.8495,lon:120.9298,mins:42},
+  {keys:["香山","海山漁港"],name:"香山濕地",town:"香山區",lat:24.7833,lon:120.9139,mins:45},
+  {keys:["竹南","龍鳳漁港","崎頂"],name:"竹南龍鳳漁港",town:"竹南鎮",lat:24.6967,lon:120.8586,mins:50},
+  {keys:["後龍","好望角","外埔"],name:"後龍外埔漁港",town:"後龍鎮",lat:24.6514,lon:120.7717,mins:55},
+  {keys:["通霄","白沙屯"],name:"通霄白沙屯",town:"通霄鎮",lat:24.5711,lon:120.7069,mins:65},
+  {keys:["苑裡"],name:"苑裡漁港",town:"苑裡鎮",lat:24.4447,lon:120.6442,mins:72},
+  {keys:["淡水","漁人碼頭","沙崙"],name:"淡水沙崙",town:"淡水區",lat:25.1836,lon:121.4125,mins:55},
+  {keys:["八里","挖子尾"],name:"八里左岸",town:"八里區",lat:25.1614,lon:121.4114,mins:48},
+  {keys:["林口","下福"],name:"林口海岸",town:"林口區",lat:25.1219,lon:121.3125,mins:40},
+  {keys:["三芝","淺水灣"],name:"三芝淺水灣",town:"三芝區",lat:25.2536,lon:121.4719,mins:65},
+  {keys:["石門","老梅","富貴角"],name:"石門老梅",town:"石門區",lat:25.2917,lon:121.5458,mins:75},
+  {keys:["金山","中角灣"],name:"金山中角灣",town:"金山區",lat:25.2389,lon:121.6333,mins:75},
+  {keys:["萬里","野柳","翡翠灣"],name:"萬里野柳",town:"萬里區",lat:25.2058,lon:121.6903,mins:70},
+  {keys:["基隆","和平島","外木山","八斗子"],name:"基隆八斗子",town:"中正區",lat:25.1469,lon:121.7964,mins:65},
+  {keys:["瑞芳","深澳","象鼻岩"],name:"瑞芳深澳",town:"瑞芳區",lat:25.1319,lon:121.8167,mins:70},
+  {keys:["貢寮","福隆"],name:"貢寮福隆",town:"貢寮區",lat:25.0203,lon:121.9447,mins:85},
+  {keys:["頭城","烏石港","外澳"],name:"頭城烏石港",town:"頭城鎮",lat:24.8689,lon:121.8383,mins:85},
+  {keys:["蘇澳","南方澳"],name:"蘇澳南方澳",town:"蘇澳鎮",lat:24.5819,lon:121.8669,mins:100},
+  {keys:["大安","大甲"],name:"大安濱海",town:"大安區",lat:24.3750,lon:120.5833,mins:80},
+  {keys:["清水","高美濕地"],name:"清水高美濕地",town:"清水區",lat:24.3119,lon:120.5497,mins:85},
+  {keys:["梧棲","台中港"],name:"梧棲漁港",town:"梧棲區",lat:24.2933,lon:120.5200,mins:90},
+  {keys:["鹿港","伸港","線西"],name:"彰濱鹿港",town:"鹿港鎮",lat:24.0667,lon:120.4000,mins:105},
+  {keys:["王功","芳苑"],name:"芳苑王功",town:"芳苑鄉",lat:23.9667,lon:120.3333,mins:115},
+  {keys:["東石","布袋","高跟鞋"],name:"嘉義東石",town:"東石鄉",lat:23.4500,lon:120.1333,mins:155},
+  {keys:["七股","將軍","北門","安平","四草"],name:"台南七股",town:"七股區",lat:23.1333,lon:120.0833,mins:180},
+  {keys:["旗津","西子灣","永安濕地","興達港"],name:"高雄旗津",town:"旗津區",lat:22.6133,lon:120.2667,mins:210},
+  {keys:["東港","大鵬灣","小琉球","琉球","墾丁","恆春"],name:"屏東東港",town:"東港鎮",lat:22.4667,lon:120.4333,mins:230},
+  {keys:["花蓮","七星潭"],name:"花蓮七星潭",town:"新城鄉",lat:24.0289,lon:121.6283,mins:180},
+  {keys:["台東","富岡","成功","三仙台"],name:"台東富岡",town:"臺東市",lat:22.7917,lon:121.1917,mins:280},
+  {keys:["澎湖","馬公"],name:"澎湖馬公",town:"馬公市",lat:23.5650,lon:119.5667,mins:60},
+  {keys:["金門","金城"],name:"金門金城",town:"金城鎮",lat:24.4333,lon:118.3167,mins:60},
+  {keys:["馬祖","南竿"],name:"馬祖南竿",town:"南竿鄉",lat:26.1583,lon:119.9333,mins:60}
+];
+
 let loc=PRESETS[0], mode="week", key="";
 try{key=localStorage.getItem("cwa_api_key")||"";}catch(e){}
 let marH=null, wxH=null, cwaData=null;
@@ -167,8 +210,7 @@ function saveKey(){
 function setPreset(i){
   loc=PRESETS[i];
   document.getElementById("drv").value=loc.mins;
-  document.getElementById("p0").classList.toggle("active",i===0);
-  document.getElementById("p1").classList.toggle("active",i===1);
+  [0,1,2].forEach(idx=>document.getElementById("p"+idx).classList.toggle("active",idx===i));
   loadData();
 }
 function setMode(m){
@@ -183,16 +225,46 @@ function jumpDate(ds){
   document.getElementById("d2").value=iso(nd);
   setMode("two");
 }
+
 function findPlace(){
-  const q=document.getElementById("qInp").value.trim();
-  if(!q)return;
-  fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=zh&format=json`)
+  const raw=document.getElementById("qInp").value.trim();
+  if(!raw)return;
+  const clean=raw.replace(/台/g,"臺");
+  [0,1,2].forEach(idx=>document.getElementById("p"+idx).classList.remove("active"));
+
+  // 1. 先比對內建全台景點與鄉鎮庫
+  const hitDb=SPOT_DB.find(item=>item.keys.some(k=>raw.includes(k)||k.includes(raw)||clean.includes(k)));
+  if(hitDb){
+    loc={name:raw,town:hitDb.town,lat:hitDb.lat,lon:hitDb.lon,mins:hitDb.mins};
+    document.getElementById("drv").value=loc.mins;
+    loadData();
+    return;
+  }
+
+  // 2. 若已抓到氣象署資料，直接比對氣象署測站名稱（去掉市/縣/區/鄉/鎮比對）
+  if(cwaData&&cwaData.success==="true"){
+    const locs=cwaData.records?.TideForecasts?.Location||[];
+    const stripped=clean.replace(/[縣市區鄉鎮]/g,"");
+    const cwaHit=locs.find(l=>{
+      const ln=(l.LocationName||"").replace(/台/g,"臺");
+      return ln.includes(clean)||clean.includes(ln)||(stripped.length>=2&&ln.includes(stripped));
+    });
+    if(cwaHit){
+      loc={name:raw,town:cwaHit.LocationName,lat:Number(cwaHit.Latitude)||25.0,lon:Number(cwaHit.Longitude)||121.0,mins:Number(document.getElementById("drv").value)||40};
+      loadData();
+      return;
+    }
+  }
+
+  // 3. 最後才用線上地理編碼備援
+  fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(raw)}&count=1&language=zh&format=json`)
     .then(r=>r.json()).then(d=>{
-      if(!d.results||!d.results.length){alert("找不到地點");return;}
+      if(!d.results||!d.results.length){
+        alert(`找不到「${raw}」，可試著輸入鄰近沿海鄉鎮（如：大園、觀音、新屋、新豐、竹北、南寮、淡水）`);
+        return;
+      }
       const h=d.results[0];
-      loc={name:h.name||q,town:h.name||q,lat:h.latitude,lon:h.longitude,mins:Number(document.getElementById("drv").value)||35};
-      document.getElementById("p0").classList.remove("active");
-      document.getElementById("p1").classList.remove("active");
+      loc={name:h.name||raw,town:h.name||raw,lat:h.latitude,lon:h.longitude,mins:Number(document.getElementById("drv").value)||40};
       loadData();
     });
 }
@@ -201,14 +273,19 @@ function getEventsForDay(ds){
   if(cwaData && cwaData.success==="true"){
     try{
       const locs=cwaData.records?.TideForecasts?.Location||[];
-      const mLoc=locs.find(l=>(l.LocationName||"").includes(loc.town))||locs[0];
+      const tClean=(loc.town||"").replace(/台/g,"臺").replace(/[縣市區鄉鎮]/g,"");
+      const mLoc=locs.find(l=>{
+        const ln=(l.LocationName||"").replace(/台/g,"臺");
+        return ln.includes(loc.town)||(tClean.length>=2&&ln.includes(tClean));
+      })||locs[0];
       const dayObj=mLoc?.TimePeriods?.Daily?.find(d=>(d.Date||"").startsWith(ds));
       if(dayObj?.Time?.length){
         return dayObj.Time.map(t=>({
           type:t.Tide||"乾潮",
           time:(t.DateTime||"").slice(11,16),
           cm:Number(t.TideHeights?.AboveLocalMSL??0),
-          rangeWord:dayObj.TideRange||""
+          rangeWord:dayObj.TideRange||"",
+          stationName:mLoc.LocationName||""
         }));
       }
     }catch(e){}
@@ -263,7 +340,7 @@ function getTargetDates(){
 
 function loadData(){
   initDates();
-  document.getElementById("ttl").textContent=`潮汐表｜${loc.name}`;
+  document.getElementById("ttl").textContent=`潮汐表｜${loc.name}（${loc.town}）`;
   const wUrl=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FTaipei&forecast_days=16`;
   const mUrl=`https://marine-api.open-meteo.com/v1/marine?latitude=${loc.lat}&longitude=${loc.lon}&hourly=sea_level_height_msl&timezone=Asia%2FTaipei&forecast_days=16`;
   const tasks=[fetch(wUrl).then(r=>r.json()),fetch(mUrl).then(r=>r.json())];
