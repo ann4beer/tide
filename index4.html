@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>潮汐預報表（手機版）｜竹圍彩虹橋・鳳鼻海灘</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#f4f5f7;color:#111;margin:0;padding:8px}
+  .wrap{max-width:540px;margin:0 auto;background:#fff;border:1.5px solid #222;border-radius:10px;overflow:hidden}
+  .top{padding:10px;border-bottom:1.5px solid #222;background:#fff}
+  .title{font-size:1rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .badge{font-size:.68rem;padding:2px 6px;border-radius:4px;background:#eef3f8;border:1px solid #b8cce4;font-weight:700}
+  .badge.cwa{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
+
+  /* 最上方：未來一個月潮差大日期 */
+  .spring-bar{margin-top:7px;padding:6px 8px;background:#fff8e1;border:1px solid #e0b200;border-radius:6px;font-size:.72rem;line-height:1.45}
+  .spring-bar strong{color:#7a4f01}
+  .spring-tag{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:99px;background:#222;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer}
+
+  .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+  .chip{border:1px solid #333;border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:800;background:#fff;cursor:pointer}
+  .chip.active{background:#222;color:#fff}
+  .grp{display:inline-flex;border:1px solid #555;border-radius:5px;overflow:hidden;align-items:center;background:#fff}
+  .btn{border:0;border-right:1px solid #555;background:#fff;font-size:.7rem;font-weight:700;padding:0 7px;height:24px;cursor:pointer}
+  .btn:last-child{border-right:0}
+  .btn.active{background:#222;color:#fff}
+  .dt{border:0;font-size:.7rem;font-weight:700;padding:0 4px;height:24px;width:108px}
+  .num{width:38px;border:0;border-left:1px solid #ccc;text-align:center;font-size:.7rem;font-weight:800;height:24px}
+  .sbox{display:inline-flex;border:1px solid #555;border-radius:5px;overflow:hidden}
+  .sbox input{border:0;padding:0 6px;font-size:.7rem;width:104px;height:24px;outline:none}
+  .sbox button{border:0;border-left:1px solid #555;background:#eee;font-size:.7rem;font-weight:800;padding:0 7px;cursor:pointer}
+
+  .key-row{display:flex;gap:4px;margin-top:6px;align-items:center;font-size:.68rem}
+  .key-row input{flex:1;min-width:120px;border:1px solid #999;border-radius:4px;padding:2px 6px;font-size:.68rem}
+  .key-row button{border:1px solid #222;background:#222;color:#fff;border-radius:4px;padding:2px 7px;font-size:.68rem;font-weight:700;cursor:pointer}
+
+  /* 縮小日期與時間版面 */
+  table{width:100%;border-collapse:collapse;text-align:center}
+  th{background:#f2f4f7;border-bottom:1.5px solid #222;border-right:1px solid #ccc;padding:5px 2px;font-size:.68rem;font-weight:800}
+  th:last-child{border-right:0}
+  td{border-bottom:1px solid #ccc;border-right:1px solid #ccc;padding:5px 3px;vertical-align:middle}
+  td:last-child{border-right:0}
+  tr.day-end td{border-bottom:2px solid #222}
+
+  td.dcol{width:20%;line-height:1.25;background:#fff}
+  .gd{font-size:.74rem;font-weight:800}
+  .ld{font-size:.64rem;color:#555}
+  .tr{font-size:.66rem;font-weight:800;margin-top:2px}
+
+  td.tcol{width:12%;font-size:.74rem;font-weight:800}
+  td.scol{width:14%;line-height:1.1}
+  .hi{color:#c0392b;font-size:.72rem;font-weight:800}
+  .lo{color:#1f618d;font-size:.72rem;font-weight:800}
+  .bot{display:inline-block;background:#1f618d;color:#fff;font-size:.6rem;font-weight:800;padding:1px 4px;border-radius:3px;margin-top:2px}
+  tr.bot-row{background:#eef6fc}
+
+  td.hcol{width:13%;font-size:.74rem;font-weight:800}
+  td.wcol{width:41%;text-align:left;padding-left:5px;font-size:.68rem;line-height:1.3}
+  .go{background:#ffeaa7;font-weight:800;padding:1px 4px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="title">
+      <span id="ttl">潮汐表｜桃園竹圍彩虹橋</span>
+      <span class="badge" id="srcB">模型模式</span>
+    </div>
+
+    <div class="spring-bar" id="springBar">
+      <strong>🌊 未來 30 天潮差較大日期：</strong><span id="springList">計算中...</span>
+    </div>
+
+    <div class="row">
+      <button class="chip active" id="p0" onclick="setPreset(0)">竹圍彩虹橋</button>
+      <button class="chip" id="p1" onclick="setPreset(1)">鳳鼻海灘</button>
+      <div class="sbox">
+        <input type="text" id="qInp" placeholder="輸入地點" />
+        <button onclick="findPlace()">查</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="grp">
+        <button class="btn active" id="mWeek" onclick="setMode('week')">一週(今起)</button>
+        <button class="btn" id="mTwo" onclick="setMode('two')">指定2日</button>
+      </div>
+      <div class="grp">
+        <input type="date" class="dt" id="d1" onchange="setMode('two');render()" />
+        <input type="date" class="dt" id="d2" onchange="setMode('two');render()" />
+      </div>
+      <div class="grp">
+        <span style="font-size:.66rem;padding-left:4px;font-weight:700">車</span>
+        <input type="number" class="num" id="drv" value="33" onchange="render()" />
+        <span style="font-size:.66rem;padding-left:3px;font-weight:700">早</span>
+        <input type="number" class="num" id="erl" value="30" onchange="render()" />
+      </div>
+    </div>
+
+    <div class="key-row">
+      <span>氣象署授權碼：</span>
+      <input type="text" id="keyInp" placeholder="CWA-xxxx（選填）" />
+      <button onclick="saveKey()">套用</button>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>日期/潮差</th>
+        <th>潮別</th>
+        <th>時間</th>
+        <th>潮高</th>
+        <th>退潮天氣＆出發(環中東路二段600號)</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+</div>
+
+<script>
+const PRESETS=[
+  {name:"桃園竹圍彩虹橋",town:"大園區",lat:25.1135,lon:121.2442,mins:33},
+  {name:"鳳鼻海灘",town:"新豐鄉",lat:24.9185,lon:120.9735,mins:35}
+];
+let loc=PRESETS[0], mode="week", key="";
+try{key=localStorage.getItem("cwa_api_key")||"";}catch(e){}
+let marH=null, wxH=null, cwaData=null;
+
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function addMin(hhmm,delta){
+  const[h,m]=hhmm.split(":").map(Number);
+  let t=((h*60+m+delta)%1440+1440)%1440;
+  return `${pad(Math.floor(t/60))}:${pad(t%60)}`;
+}
+function lunarShort(dt){
+  try{
+    const ps=new Intl.DateTimeFormat("zh-Hant-TW-u-ca-chinese",{month:"numeric",day:"numeric"}).formatToParts(dt);
+    return `農${ps.find(p=>p.type==="month").value}/${pad(Number(ps.find(p=>p.type==="day").value))}`;
+  }catch(e){return "";}
+}
+function wxShort(c){
+  if(c===0)return"☀️晴";
+  if(c===1||c===2)return"⛅雲";
+  if(c===3)return"☁️陰";
+  if([51,53,55,61,63,65,80,81,82].indexOf(c)>-1)return"🌧️雨";
+  return"☁️雲";
+}
+
+function initDates(){
+  if(key)document.getElementById("keyInp").value=key;
+  const now=new Date(), tm=new Date(now), max=new Date(now);
+  tm.setDate(now.getDate()+1); max.setDate(now.getDate()+29);
+  const d1=document.getElementById("d1"), d2=document.getElementById("d2");
+  d1.min=d2.min=iso(now); d1.max=d2.max=iso(max);
+  if(!d1.value)d1.value=iso(now);
+  if(!d2.value)d2.value=iso(tm);
+}
+
+function saveKey(){
+  key=document.getElementById("keyInp").value.trim();
+  try{localStorage.setItem("cwa_api_key",key);}catch(e){}
+  loadData();
+}
+function setPreset(i){
+  loc=PRESETS[i];
+  document.getElementById("drv").value=loc.mins;
+  document.getElementById("p0").classList.toggle("active",i===0);
+  document.getElementById("p1").classList.toggle("active",i===1);
+  loadData();
+}
+function setMode(m){
+  mode=m;
+  document.getElementById("mWeek").classList.toggle("active",m==="week");
+  document.getElementById("mTwo").classList.toggle("active",m==="two");
+  render();
+}
+function jumpDate(ds){
+  document.getElementById("d1").value=ds;
+  const nd=new Date(ds+"T00:00:00"); nd.setDate(nd.getDate()+1);
+  document.getElementById("d2").value=iso(nd);
+  setMode("two");
+}
+function findPlace(){
+  const q=document.getElementById("qInp").value.trim();
+  if(!q)return;
+  fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=zh&format=json`)
+    .then(r=>r.json()).then(d=>{
+      if(!d.results||!d.results.length){alert("找不到地點");return;}
+      const h=d.results[0];
+      loc={name:h.name||q,town:h.name||q,lat:h.latitude,lon:h.longitude,mins:Number(document.getElementById("drv").value)||35};
+      document.getElementById("p0").classList.remove("active");
+      document.getElementById("p1").classList.remove("active");
+      loadData();
+    });
+}
+
+function getEventsForDay(ds){
+  if(cwaData && cwaData.success==="true"){
+    try{
+      const locs=cwaData.records?.TideForecasts?.Location||[];
+      const mLoc=locs.find(l=>(l.LocationName||"").includes(loc.town))||locs[0];
+      const dayObj=mLoc?.TimePeriods?.Daily?.find(d=>(d.Date||"").startsWith(ds));
+      if(dayObj?.Time?.length){
+        return dayObj.Time.map(t=>({
+          type:t.Tide||"乾潮",
+          time:(t.DateTime||"").slice(11,16),
+          cm:Number(t.TideHeights?.AboveLocalMSL??0),
+          rangeWord:dayObj.TideRange||""
+        }));
+      }
+    }catch(e){}
+  }
+  if(!marH)return[];
+  const ev=[];
+  for(let i=1;i<marH.time.length-1;i++){
+    if(!marH.time[i].startsWith(ds))continue;
+    const p=marH.sea_level_height_msl[i-1], c=marH.sea_level_height_msl[i], n=marH.sea_level_height_msl[i+1];
+    if(typeof c!=="number")continue;
+    if(c>=p&&c>n)ev.push({type:"滿潮",time:marH.time[i].slice(11,16),cm:Math.round(c*100)});
+    else if(c<=p&&c<n)ev.push({type:"乾潮",time:marH.time[i].slice(11,16),cm:Math.round(c*100)});
+  }
+  return ev;
+}
+
+function renderSpring30Days(){
+  const now=new Date(), stats=[];
+  for(let i=0;i<30;i++){
+    const dt=new Date(now); dt.setDate(now.getDate()+i);
+    const ds=iso(dt);
+    const ev=getEventsForDay(ds);
+    if(!ev.length)continue;
+    const cms=ev.map(x=>x.cm);
+    const diff=Math.max(...cms)-Math.min(...cms);
+    stats.push({ds, label:`${pad(dt.getMonth()+1)}/${pad(dt.getDate())}`, diff});
+  }
+  if(!stats.length){document.getElementById("springList").textContent="無資料";return;}
+  const sorted=[...stats].sort((a,b)=>b.diff-a.diff);
+  const threshold=sorted[Math.min(5,sorted.length-1)].diff;
+  const top=stats.filter(s=>s.diff>=threshold).slice(0,6);
+  document.getElementById("springList").innerHTML=top.map(t=>
+    `<span class="spring-tag" onclick="jumpDate('${t.ds}')">${t.label}（${t.diff}cm）</span>`
+  ).join("");
+}
+
+function getWx(ds,hhmm){
+  if(!wxH)return{t:"--",r:"--",i:""};
+  const idx=wxH.time.indexOf(`${ds}T${hhmm.slice(0,2)}:00`);
+  if(idx===-1)return{t:"--",r:"--",i:""};
+  return{t:Math.round(wxH.temperature_2m[idx]),r:wxH.precipitation_probability[idx]??0,i:wxShort(wxH.weather_code[idx])};
+}
+
+function getTargetDates(){
+  if(mode==="two"){
+    return [document.getElementById("d1").value,document.getElementById("d2").value].filter(Boolean);
+  }
+  const now=new Date(), arr=[];
+  for(let i=0;i<7;i++){const d=new Date(now);d.setDate(now.getDate()+i);arr.push(iso(d));}
+  return arr;
+}
+
+function loadData(){
+  initDates();
+  document.getElementById("ttl").textContent=`潮汐表｜${loc.name}`;
+  const wUrl=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FTaipei&forecast_days=16`;
+  const mUrl=`https://marine-api.open-meteo.com/v1/marine?latitude=${loc.lat}&longitude=${loc.lon}&hourly=sea_level_height_msl&timezone=Asia%2FTaipei&forecast_days=16`;
+  const tasks=[fetch(wUrl).then(r=>r.json()),fetch(mUrl).then(r=>r.json())];
+  if(key)tasks.push(fetch(`https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-A0021-001?Authorization=${encodeURIComponent(key)}`).then(r=>r.json()).catch(()=>null));
+  Promise.all(tasks).then(([w,m,c])=>{
+    wxH=w.hourly; marH=m.hourly; cwaData=c||null;
+    const b=document.getElementById("srcB");
+    if(cwaData&&cwaData.success==="true"){b.textContent="氣象署官方";b.className="badge cwa";}
+    else{b.textContent="模型預報";b.className="badge";}
+    renderSpring30Days();
+    render();
+  });
+}
+
+function render(){
+  const dates=getTargetDates();
+  const drv=Math.max(1,Number(document.getElementById("drv").value)||33);
+  const erl=Math.max(0,Number(document.getElementById("erl").value)||30);
+  const wds=["日","一","二","三","四","五","六"];
+  let html="";
+
+  dates.forEach(ds=>{
+    const[y,m,d]=ds.split("-").map(Number);
+    const dt=new Date(y,m-1,d);
+    const gStr=`${pad(m)}/${pad(d)}(${wds[dt.getDay()]})`;
+    const lStr=lunarShort(dt);
+    const evs=getEventsForDay(ds);
+    if(!evs.length){
+      html+=`<tr class="day-end"><td class="dcol"><div class="gd">${gStr}</div><div class="ld">${lStr}</div></td><td colspan="4" style="font-size:.7rem;padding:8px">超出預報範圍</td></tr>`;
+      return;
+    }
+    const lows=evs.filter(e=>e.type.includes("乾"));
+    const minCm=lows.length?Math.min(...lows.map(e=>e.cm)):Math.min(...evs.map(e=>e.cm));
+    const maxCm=Math.max(...evs.map(e=>e.cm));
+    const diff=maxCm-minCm;
+    const rTag=evs[0].rangeWord||(diff>=260?"大":diff<=150?"小":"中");
+
+    evs.forEach((ev,i)=>{
+      const isLow=ev.type.includes("乾");
+      const isBot=isLow&&ev.cm===minCm;
+      const last=i===evs.length-1;
+      const wx=getWx(ds,ev.time);
+      let info=`${wx.i}${wx.t}°C・💧${wx.r}%`;
+      if(isLow){
+        const arr=addMin(ev.time,-erl);
+        const dep=addMin(arr,-drv);
+        info=`<span class="go">🚗${dep}發</span>(${arr}到) ${wx.i}${wx.t}°C・💧${wx.r}%`;
+      }
+      html+=`<tr class="${isBot?"bot-row":""} ${last?"day-end":""}">`;
+      if(i===0){
+        html+=`<td class="dcol" rowspan="${evs.length}"><div class="gd">${gStr}</div><div class="ld">${lStr}</div><div class="tr">差:${rTag}(${diff})</div></td>`;
+      }
+      html+=`
+        <td class="scol"><span class="${isLow?"lo":"hi"}">${isLow?"乾潮↓↓":"滿潮↑↑"}</span>${isBot?"<br><span class='bot'>🔻乾潮底</span>":""}</td>
+        <td class="tcol">${ev.time}</td>
+        <td class="hcol">${ev.cm}</td>
+        <td class="wcol">${info}</td>
+      </tr>`;
+    });
+  });
+  document.getElementById("tb").innerHTML=html;
+}
+loadData();
+</script>
+</body>
+</html>
