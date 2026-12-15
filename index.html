@@ -3,36 +3,60 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>潮汐預報表（手機版）｜全臺沿海測站與景點</title>
+<title>潮汐預報表｜竹圍彩虹橋・鳳鼻海灘 </title>
 <style>
   *{box-sizing:border-box}
-  body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#f4f5f7;color:#111;margin:0;padding:8px}
-  .wrap{max-width:540px;margin:0 auto;background:#fff;border:1.5px solid #222;border-radius:10px;overflow:hidden}
-  .top{padding:10px;border-bottom:1.5px solid #222;background:#fff}
-  .title{font-size:1rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#eef1f5;color:#111;margin:0;padding:8px}
+
+  /* 手機預設：單欄緊湊版；電腦寬螢幕 (>=860px)：自動展開左右雙欄 */
+  .app{max-width:540px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+  @media(min-width:860px){
+    body{padding:14px}
+    .app{max-width:1160px;grid-template-columns:320px 1fr;gap:14px}
+  }
+
+  .panel,.board{background:#fff;border:1.5px solid #222;border-radius:10px;overflow:hidden}
+  .panel{padding:10px}
+  @media(min-width:860px){.panel{padding:13px}}
+
+  .title{font-size:1rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid #ddd}
   .badge{font-size:.68rem;padding:2px 6px;border-radius:4px;background:#eef3f8;border:1px solid #b8cce4;font-weight:700}
   .badge.cwa{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
 
   .spring-bar{margin-top:7px;padding:6px 8px;background:#fff8e1;border:1px solid #e0b200;border-radius:6px;font-size:.72rem;line-height:1.45}
-  .spring-bar strong{color:#7a4f01}
-  .spring-tag{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:99px;background:#222;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer}
+  .spring-bar strong{color:#7a4f01;display:block;margin-bottom:3px}
+  .spring-tag{display:inline-block;margin:2px 4px 0 0;padding:2px 7px;border-radius:99px;background:#222;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer}
+  .spring-tag:hover{background:#444}
 
-  .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
-  .chip{border:1px solid #333;border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:800;background:#fff;cursor:pointer}
+  .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+  .chip{border:1px solid #333;border-radius:99px;padding:3px 9px;font-size:.72rem;font-weight:800;background:#fff;cursor:pointer}
   .chip.active{background:#222;color:#fff}
+
   .grp{display:inline-flex;border:1px solid #555;border-radius:5px;overflow:hidden;align-items:center;background:#fff}
-  .btn{border:0;border-right:1px solid #555;background:#fff;font-size:.7rem;font-weight:700;padding:0 7px;height:24px;cursor:pointer}
+  .btn{border:0;border-right:1px solid #555;background:#fff;font-size:.7rem;font-weight:700;padding:0 8px;height:25px;cursor:pointer}
   .btn:last-child{border-right:0}
   .btn.active{background:#222;color:#fff}
-  .dt{border:0;font-size:.7rem;font-weight:700;padding:0 4px;height:24px;width:108px}
-  .num{width:38px;border:0;border-left:1px solid #ccc;text-align:center;font-size:.7rem;font-weight:800;height:24px}
-  .sbox{display:inline-flex;border:1px solid #555;border-radius:5px;overflow:hidden}
-  .sbox input{border:0;padding:0 6px;font-size:.72rem;width:125px;height:24px;outline:none}
-  .sbox button{border:0;border-left:1px solid #555;background:#eee;font-size:.72rem;font-weight:800;padding:0 8px;cursor:pointer}
 
-  .key-row{display:flex;gap:4px;margin-top:6px;align-items:center;font-size:.68rem}
-  .key-row input{flex:1;min-width:120px;border:1px solid #999;border-radius:4px;padding:2px 6px;font-size:.68rem}
-  .key-row button{border:1px solid #222;background:#222;color:#fff;border-radius:4px;padding:2px 7px;font-size:.68rem;font-weight:700;cursor:pointer}
+  .dt{border:0;font-size:.7rem;font-weight:700;padding:0 4px;height:25px;width:106px}
+  .num{width:38px;border:0;border-left:1px solid #ccc;text-align:center;font-size:.72rem;font-weight:800;height:25px}
+
+  .sbox{display:inline-flex;border:1px solid #555;border-radius:5px;overflow:hidden;flex:1;min-width:130px}
+  .sbox input{border:0;padding:0 6px;font-size:.72rem;width:100%;height:25px;outline:none}
+  .sbox button{border:0;border-left:1px solid #555;background:#eee;font-size:.72rem;font-weight:800;padding:0 9px;cursor:pointer;white-space:nowrap}
+
+  .key-row{display:flex;gap:4px;margin-top:8px;padding-top:7px;border-top:1px dashed #ccc;align-items:center;font-size:.68rem;flex-wrap:wrap}
+  .key-row input{flex:1;min-width:110px;border:1px solid #999;border-radius:4px;padding:3px 6px;font-size:.7rem}
+  .key-row button{border:1px solid #222;background:#222;color:#fff;border-radius:4px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer}
+  .key-row button.eye{background:#eee;color:#111;border-color:#888}
+
+  .b-head{padding:8px 10px;background:#f9fafb;border-bottom:1.5px solid #222;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+  .b-title{font-size:.92rem;font-weight:800}
+  .b-sub{font-size:.68rem;color:#555}
+  @media(min-width:860px){
+    .b-head{padding:10px 14px}
+    .b-title{font-size:1.05rem}
+    .b-sub{font-size:.74rem}
+  }
 
   table{width:100%;border-collapse:collapse;text-align:center}
   th{background:#f2f4f7;border-bottom:1.5px solid #222;border-right:1px solid #ccc;padding:5px 2px;font-size:.68rem;font-weight:800}
@@ -46,37 +70,56 @@
   .ld{font-size:.64rem;color:#555}
   .tr{font-size:.66rem;font-weight:800;margin-top:2px}
 
-  td.tcol{width:12%;font-size:.74rem;font-weight:800}
   td.scol{width:14%;line-height:1.1}
   .hi{color:#c0392b;font-size:.72rem;font-weight:800}
   .lo{color:#1f618d;font-size:.72rem;font-weight:800}
   .bot{display:inline-block;background:#1f618d;color:#fff;font-size:.6rem;font-weight:800;padding:1px 4px;border-radius:3px;margin-top:2px}
   tr.bot-row{background:#eef6fc}
 
+  td.tcol{width:12%;font-size:.74rem;font-weight:800}
   td.hcol{width:13%;font-size:.74rem;font-weight:800}
-  td.wcol{width:41%;text-align:left;padding-left:5px;font-size:.68rem;line-height:1.3}
-  .go{background:#ffeaa7;font-weight:800;padding:1px 4px;border-radius:3px;display:inline-block}
+  td.wcol{width:41%;text-align:left;padding-left:6px;font-size:.68rem;line-height:1.35}
+  .go{background:#ffeaa7;font-weight:800;padding:1px 5px;border-radius:3px;display:inline-block}
+
+  @media(min-width:860px){
+    th{padding:7px 4px;font-size:.75rem}
+    td{padding:6px 6px}
+    td.dcol{width:15%}
+    .gd{font-size:.8rem}
+    .ld{font-size:.7rem}
+    .tr{font-size:.72rem}
+    td.scol{width:12%}
+    .hi,.lo{font-size:.78rem}
+    td.tcol{width:10%;font-size:.8rem}
+    td.hcol{width:11%;font-size:.82rem}
+    td.wcol{width:52%;font-size:.76rem}
+    .go{margin-right:6px}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
+<div class="app">
+  <aside class="panel">
     <div class="title">
-      <span id="ttl">潮汐表｜桃園竹圍彩虹橋</span>
+      <span>潮汐查詢與設定</span>
       <span class="badge" id="srcB">模型模式</span>
     </div>
 
-    <div class="spring-bar" id="springBar">
-      <strong>🌊 未來 30 天潮差較大日期：</strong><span id="springList">計算中...</span>
+    <div class="spring-bar">
+      <strong>🌊 未來 30 天潮差較大日期（點選跳轉）：</strong>
+      <span id="springList">計算中...</span>
     </div>
 
     <div class="row">
       <button class="chip active" id="p0" onclick="setPreset(0)">竹圍彩虹橋</button>
       <button class="chip" id="p1" onclick="setPreset(1)">鳳鼻海灘</button>
       <button class="chip" id="p2" onclick="setPreset(2)">永安漁港</button>
+    </div>
+
+    <div class="row">
       <div class="sbox">
-        <input type="password" id="qInp" placeholder="輸入景點或鄉鎮" onkeydown="if(event.key==='Enter')findPlace()" />
-        <button onclick="findPlace()">查</button>
+        <input type="text" id="qInp" placeholder="輸入景點或鄉鎮(如觀音、南寮)" onkeydown="if(event.key==='Enter')findPlace()" />
+        <button onclick="findPlace()">查詢</button>
       </div>
     </div>
 
@@ -86,36 +129,46 @@
         <button class="btn" id="mTwo" onclick="setMode('two')">指定2日</button>
       </div>
       <div class="grp">
-        <input type="date" class="dt" id="d1" onchange="setMode('two');render()" />
-        <input type="date" class="dt" id="d2" onchange="setMode('two');render()" />
-      </div>
-      <div class="grp">
-        <span style="font-size:.66rem;padding-left:4px;font-weight:700">車</span>
+        <span style="font-size:.68rem;padding-left:5px;font-weight:700">車</span>
         <input type="number" class="num" id="drv" value="33" onchange="render()" />
-        <span style="font-size:.66rem;padding-left:3px;font-weight:700">早</span>
+        <span style="font-size:.68rem;padding-left:4px;font-weight:700">早</span>
         <input type="number" class="num" id="erl" value="30" onchange="render()" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="grp" style="width:100%">
+        <input type="date" class="dt" style="flex:1" id="d1" onchange="setMode('two');render()" />
+        <input type="date" class="dt" style="flex:1;border-left:1px solid #ccc" id="d2" onchange="setMode('two');render()" />
       </div>
     </div>
 
     <div class="key-row">
       <span>氣象署授權碼：</span>
-      <input type="text" id="keyInp" placeholder="CWA-xxxx（選填）" />
+      <input type="password" id="keyInp" placeholder="CWA-xxxx（已遮罩）" />
+      <button type="button" class="eye" onclick="toggleKey()">👁️</button>
       <button onclick="saveKey()">套用</button>
     </div>
-  </div>
+  </aside>
 
-  <table>
-    <thead>
-      <tr>
-        <th>日期/潮差</th>
-        <th>潮別</th>
-        <th>時間</th>
-        <th>潮高</th>
-        <th>退潮天氣＆出發(環中東路二段600號)</th>
-      </tr>
-    </thead>
-    <tbody id="tb"></tbody>
-  </table>
+  <main class="board">
+    <div class="b-head">
+      <div class="b-title" id="ttl">潮汐表｜桃園竹圍彩虹橋（大園區）</div>
+      <div class="b-sub">起點：中壢環中東路二段600號｜藍底為當日🔻乾潮底</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>日期/潮差</th>
+          <th>潮別</th>
+          <th>時間</th>
+          <th>潮高</th>
+          <th>退潮天氣＆出發時間</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </main>
 </div>
 
 <script>
@@ -125,7 +178,6 @@ const PRESETS=[
   {name:"永安漁港",town:"新屋區",lat:24.9836,lon:121.0169,mins:32}
 ];
 
-// 內建全台常見沿海景點與氣象署對應鄉鎮測站庫
 const SPOT_DB=[
   {keys:["竹圍","彩虹橋","大園","許厝港"],name:"桃園竹圍彩虹橋",town:"大園區",lat:25.1135,lon:121.2442,mins:33},
   {keys:["鳳鼻","鳳坑","新豐","紅毛港"],name:"鳳鼻海灘",town:"新豐鄉",lat:24.9185,lon:120.9735,mins:35},
@@ -202,6 +254,10 @@ function initDates(){
   if(!d2.value)d2.value=iso(tm);
 }
 
+function toggleKey(){
+  const k=document.getElementById("keyInp");
+  k.type=(k.type==="password"?"text":"password");
+}
 function saveKey(){
   key=document.getElementById("keyInp").value.trim();
   try{localStorage.setItem("cwa_api_key",key);}catch(e){}
@@ -232,7 +288,6 @@ function findPlace(){
   const clean=raw.replace(/台/g,"臺");
   [0,1,2].forEach(idx=>document.getElementById("p"+idx).classList.remove("active"));
 
-  // 1. 先比對內建全台景點與鄉鎮庫
   const hitDb=SPOT_DB.find(item=>item.keys.some(k=>raw.includes(k)||k.includes(raw)||clean.includes(k)));
   if(hitDb){
     loc={name:raw,town:hitDb.town,lat:hitDb.lat,lon:hitDb.lon,mins:hitDb.mins};
@@ -241,7 +296,6 @@ function findPlace(){
     return;
   }
 
-  // 2. 若已抓到氣象署資料，直接比對氣象署測站名稱（去掉市/縣/區/鄉/鎮比對）
   if(cwaData&&cwaData.success==="true"){
     const locs=cwaData.records?.TideForecasts?.Location||[];
     const stripped=clean.replace(/[縣市區鄉鎮]/g,"");
@@ -256,7 +310,6 @@ function findPlace(){
     }
   }
 
-  // 3. 最後才用線上地理編碼備援
   fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(raw)}&count=1&language=zh&format=json`)
     .then(r=>r.json()).then(d=>{
       if(!d.results||!d.results.length){
@@ -284,8 +337,7 @@ function getEventsForDay(ds){
           type:t.Tide||"乾潮",
           time:(t.DateTime||"").slice(11,16),
           cm:Number(t.TideHeights?.AboveLocalMSL??0),
-          rangeWord:dayObj.TideRange||"",
-          stationName:mLoc.LocationName||""
+          rangeWord:dayObj.TideRange||""
         }));
       }
     }catch(e){}
